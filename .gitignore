@@ -4,3 +4,4 @@
 .github/instructions/codacy.instructions.md
 .__pycache__/
 .codacy/
+.DS_Store
