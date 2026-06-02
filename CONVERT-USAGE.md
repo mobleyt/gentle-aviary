@@ -1,6 +1,6 @@
 # PDF to Text Converter
 
-Batch-converts PDF files to plain text. Handles multi-column layouts and tables common in oral history transcripts.
+Converts PDF files to plain text. Handles multi-column layouts and tables common in oral history transcripts.
 
 ## Setup
 
@@ -11,7 +11,14 @@ pip install -r requirements.txt
 ## Usage
 
 ```bash
-python convert.py [input_folder] [--output-dir OUTPUT_DIR]
+python convert.py [input] [--output-dir OUTPUT_DIR]
+```
+
+`input` can be either a single PDF file or a folder containing PDFs.
+
+**Convert a single PDF:**
+```bash
+python convert.py document.pdf
 ```
 
 **Convert all PDFs in the current directory:**
@@ -27,22 +34,13 @@ python convert.py /path/to/pdfs
 **Write output files to a different folder:**
 ```bash
 python convert.py /path/to/pdfs --output-dir /path/to/output
+python convert.py document.pdf --output-dir /path/to/output
 ```
 
 ## Output
 
 Each PDF produces a `.txt` file with the same base name (e.g. `alston-legacy.pdf` → `alston-legacy.txt`). By default the `.txt` file is written alongside the PDF. Use `--output-dir` to collect all output in one place.
 
-Pages are separated by markers:
-```
---- Page 1 ---
-
-...text...
-
---- Page 2 ---
-
-...text...
-```
 
 ## How It Works
 

@@ -2,7 +2,7 @@
 
 #Ignore insiders AI rules
 .github/instructions/codacy.instructions.md
-.__pycache__/
+__pycache__/
 .codacy/
 .DS_Store
 ./aligned/

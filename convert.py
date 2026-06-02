@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """
-convert.py — Batch-convert PDFs to clean single-column text files.
+convert.py — Convert PDFs to clean single-column text files.
 
 Handles multi-column layouts and tables common in oral history transcripts.
 
 Usage:
-    python convert.py [input_folder] [--output-dir OUTPUT_DIR]
+    python convert.py [input] [--output-dir OUTPUT_DIR]
+
+    input can be either a single PDF file or a folder containing PDFs.
 """
 
 import argparse
@@ -310,13 +312,13 @@ def convert_pdf(pdf_path, output_path, strip_timestamps=False):
 
 def main():
     parser = argparse.ArgumentParser(
-        description="Batch-convert PDFs to clean plain-text files."
+        description="Convert PDFs to clean plain-text files."
     )
     parser.add_argument(
-        "input_folder",
+        "input",
         nargs="?",
         default=".",
-        help="Folder containing PDF files (default: current directory)",
+        help="PDF file or folder containing PDFs (default: current directory)",
     )
     parser.add_argument(
         "--output-dir",
@@ -328,23 +330,39 @@ def main():
         action="store_true",
         help="Remove timestamp columns (MM:SS format) from output",
     )
+    parser.add_argument(
+        "-r", "--recursive",
+        action="store_true",
+        help="Recursively process PDFs in subdirectories",
+    )
     args = parser.parse_args()
 
-    input_folder = Path(args.input_folder).resolve()
-    if not input_folder.is_dir():
-        print(f"Error: '{input_folder}' is not a directory.", file=sys.stderr)
-        sys.exit(1)
-
+    input_path = Path(args.input).resolve()
     output_dir = Path(args.output_dir).resolve() if args.output_dir else None
     if output_dir:
         output_dir.mkdir(parents=True, exist_ok=True)
 
-    pdfs = sorted(input_folder.glob("*.pdf"))
-    if not pdfs:
-        print(f"No PDF files found in '{input_folder}'.")
-        sys.exit(0)
+    # Determine if input is a single file or a directory
+    if input_path.is_file():
+        if input_path.suffix.lower() != ".pdf":
+            print(f"Error: '{input_path}' is not a PDF file.", file=sys.stderr)
+            sys.exit(1)
+        pdfs = [input_path]
+        print(f"Converting: {input_path.name}")
+    elif input_path.is_dir():
+        if args.recursive:
+            pdfs = sorted(input_path.rglob("*.pdf"))
+        else:
+            pdfs = sorted(input_path.glob("*.pdf"))
+        if not pdfs:
+            print(f"No PDF files found in '{input_path}'.")
+            sys.exit(0)
+        mode = "recursively " if args.recursive else ""
+        print(f"Converting {len(pdfs)} PDF(s) {mode}in '{input_path}'...")
+    else:
+        print(f"Error: '{input_path}' is not a valid file or directory.", file=sys.stderr)
+        sys.exit(1)
 
-    print(f"Converting {len(pdfs)} PDF(s) in '{input_folder}'...")
     for pdf_path in pdfs:
         dest_dir = output_dir if output_dir else pdf_path.parent
         output_path = dest_dir / (pdf_path.stem + ".txt")
